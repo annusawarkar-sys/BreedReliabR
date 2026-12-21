@@ -14,11 +14,15 @@ br_advance(prediction, tpe, H = 5L, k, nsim = 5000L,
   \item{nsim}{Number of Monte Carlo draws for M1--M3.}
   \item{method}{One of \code{"M0"}, \code{"M1"}, \code{"M2"}, or \code{"M3"}.}
   \item{seed}{Optional random seed for reproducibility.}
-  \item{tol}{Numerical tolerance.}
+  \item{tol}{Relative tolerance for negative eigenvalues. The zero-covariance shortcut requires exactly zero entries.}
 }
 \value{An object of class \code{br_advancement} containing expected merit, advancement probabilities, Monte Carlo standard errors, selected sets and selected-set reliability.}
 \description{Implements point ranking (M0), prediction-uncertainty propagation (M1), finite-TPE uncertainty with fixed predictions (M2), or joint propagation of correlated prediction uncertainty and finite-TPE sampling (M3).}
-\details{Advancement probabilities are conditional on the supplied predictive
+\details{M1 and M3 use the full covariance. A negative eigenvalue exceeding
+\code{tol} times the largest absolute eigenvalue in magnitude is rejected.
+Smaller negative eigenvalues within tolerance are clipped to zero for sampling.
+Positive eigenvalues are retained regardless of the chosen units.
+Advancement probabilities are conditional on the supplied predictive
 distribution, TPE specification, and H; they are not guaranteed to be empirically
 calibrated. Set reliability is the expected retained fraction (the mean advancement
 probability over members of the specified set), not the probability of recovering

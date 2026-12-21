@@ -1,4 +1,4 @@
-# Native-R preflight for the BreedReliabR 0.1.2 operational-usability candidate.
+# Native-R preflight for the BreedReliabR operational templates.
 # Run from the package root before R CMD build/check.
 
 package_root <- normalizePath(".", winslash = "/", mustWork = TRUE)

@@ -1,7 +1,7 @@
 Package: BreedReliabR
 Type: Package
 Title: Decision Reliability for Genotype Advancement under Prediction and Target Environment Uncertainty
-Version: 0.1.2
+Version: 0.1.3
 Authors@R: c(
     person("Ashutosh", "Sawarkar", role = c("aut", "cre"),
            email = "annu.sawarkar@gmail.com",

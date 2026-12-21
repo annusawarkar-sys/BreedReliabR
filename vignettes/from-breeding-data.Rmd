@@ -159,11 +159,11 @@ stopifnot(
   identical(colnames(coef_vcov), expected_order),
   all(is.finite(coef_mean)),
   all(is.finite(coef_vcov)),
-  isSymmetric(coef_vcov, tol = 1e-8)
+  max(abs(coef_vcov - t(coef_vcov))) <= 1e-8 * max(abs(coef_vcov))
 )
 
 pev_eigen <- eigen(coef_vcov, symmetric = TRUE, only.values = TRUE)$values
-pev_scale <- max(1, max(abs(pev_eigen)))
+pev_scale <- max(abs(pev_eigen))
 stopifnot(min(pev_eigen) >= -1e-8 * pev_scale)
 ```
 

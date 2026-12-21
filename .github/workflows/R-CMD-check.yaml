@@ -71,6 +71,8 @@ jobs:
         if: runner.os == 'Linux'
         shell: Rscript {0}
         run: |
+          version <- read.dcf("DESCRIPTION", fields = "Version")[1, 1]
+          cat("PKG_VERSION=", version, "\n", file = Sys.getenv("GITHUB_ENV"), sep = "", append = TRUE)
           status <- system2(file.path(R.home("bin"), "R"), c("CMD", "build", "."))
           if (!identical(status, 0L)) stop("R CMD build failed", call. = FALSE)
 
@@ -79,14 +81,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sha256sum BreedReliabR_0.1.2.tar.gz > BreedReliabR_0.1.2_SHA256.txt
+          sha256sum "BreedReliabR_${PKG_VERSION}.tar.gz" > "BreedReliabR_${PKG_VERSION}_SHA256.txt"
 
       - name: Upload Linux release candidate
         if: runner.os == 'Linux'
         uses: actions/upload-artifact@v4
         with:
-          name: BreedReliabR-0.1.2-release-candidate
+          name: BreedReliabR-${{ env.PKG_VERSION }}-release-candidate
           path: |
-            BreedReliabR_0.1.2.tar.gz
-            BreedReliabR_0.1.2_SHA256.txt
+            BreedReliabR_${{ env.PKG_VERSION }}.tar.gz
+            BreedReliabR_${{ env.PKG_VERSION }}_SHA256.txt
           if-no-files-found: error

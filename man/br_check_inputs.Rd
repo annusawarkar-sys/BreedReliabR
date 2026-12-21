@@ -25,7 +25,7 @@ br_check_inputs(
 \item{training_basis}{Optional numeric training-environment basis matrix.}
 \item{k}{Optional fixed number of candidates to advance.}
 \item{H}{Optional positive integer value or vector describing future TPE representation.}
-\item{tol}{Numerical tolerance used for structural covariance checks.}
+\item{tol}{Relative symmetry and positive-semidefinite tolerance. The default sampling margin is checked separately.}
 }
 \value{An object of class \code{br_input_check} containing an overall status, dimensions, a table of checks, and a conditionality statement.}
 \description{Performs a non-destructive structural audit of candidate coefficient predictions, their full joint covariance, and optional target-environment and decision inputs before BreedReliabR objects are constructed.}

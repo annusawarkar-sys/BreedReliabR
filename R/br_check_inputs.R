@@ -18,7 +18,7 @@
 #' @param k Optional fixed number of candidates to advance.
 #' @param H Optional positive integer value or vector of values describing
 #'   future TPE representation.
-#' @param tol Numerical tolerance used for structural covariance checks.
+#' @param tol Relative symmetry and positive-semidefinite tolerance. The default sampling margin is checked separately.
 #' @return An object of class `br_input_check`.
 #' @export
 br_check_inputs <- function(candidates, coef_mean, coef_vcov,
@@ -237,7 +237,7 @@ br_check_inputs <- function(candidates, coef_mean, coef_vcov,
 
   # Full joint covariance ---------------------------------------------------
   vcov_basic_ok <- is.matrix(coef_vcov) && .br_real_numeric(coef_vcov) &&
-    nrow(coef_vcov) == ncol(coef_vcov)
+    nrow(coef_vcov) > 0L && nrow(coef_vcov) == ncol(coef_vcov)
 
   if (!vcov_basic_ok) {
     add_check(
@@ -279,10 +279,7 @@ br_check_inputs <- function(candidates, coef_mean, coef_vcov,
         "All covariance entries are finite."
       )
 
-      covariance_scale <- max(1, max(abs(coef_vcov)))
-      asymmetry <- max(abs(coef_vcov - t(coef_vcov)))
-
-      if (asymmetry > tol * covariance_scale) {
+      if (.br_asymmetry(coef_vcov) > tol) {
         add_check(
           "Covariance symmetry", "ERROR",
           paste(
@@ -296,15 +293,10 @@ br_check_inputs <- function(candidates, coef_mean, coef_vcov,
           "Covariance is symmetric within tolerance."
         )
 
-        eigen_values <- eigen(
-          (coef_vcov + t(coef_vcov)) / 2,
-          symmetric = TRUE,
-          only.values = TRUE
-        )$values
-        eigen_scale <- max(1, max(abs(eigen_values)))
-        minimum_eigenvalue <- min(eigen_values)
+        eigen_values <- .br_spectrum(.br_symmetric(coef_vcov))$values
+        negative_fraction <- .br_negative_fraction(eigen_values)
 
-        if (minimum_eigenvalue < -tol * eigen_scale) {
+        if (negative_fraction > tol) {
           add_check(
             "Covariance PSD", "ERROR",
             paste(
@@ -319,7 +311,7 @@ br_check_inputs <- function(candidates, coef_mean, coef_vcov,
           )
 
           analysis_tol <- 1e-10
-          if (minimum_eigenvalue < -analysis_tol * eigen_scale) {
+          if (negative_fraction > analysis_tol) {
             add_check(
               "Downstream numerical margin", "WARNING",
               paste(

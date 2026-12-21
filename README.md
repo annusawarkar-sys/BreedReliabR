@@ -1,4 +1,4 @@
-# BreedReliabR 0.1.2
+# BreedReliabR 0.1.3
 
 BreedReliabR is a model-agnostic decision-reliability layer for **fixed-k genotype advancement**. It starts after an external genomic or genotype-by-environment prediction model has produced candidate environmental-response coefficient means and their **full joint prediction-error covariance**.
 
@@ -152,18 +152,19 @@ Marginal standard errors are not an adequate substitute for the full covariance.
 
 ## Installation
 
-The current CRAN release remains 0.1.1 until version 0.1.2 is formally released:
+To install the current CRAN release, run `install.packages("BreedReliabR")`. Check the installed version with `packageVersion("BreedReliabR")`. To use the 0.1.3 source archive in a separate library, run the following commands in a fresh R session from the folder containing the archive.
 
 ```r
-install.packages("BreedReliabR")
-library(BreedReliabR)
+dir.create("br-test", showWarnings = FALSE)
+install.packages("BreedReliabR_0.1.3.tar.gz", repos = NULL, type = "source", lib = "br-test")
+library(BreedReliabR, lib.loc = "br-test")
 ```
 
-This repository contains the validated 0.1.2 source release. The CRAN version may remain 0.1.1 until the CRAN update is accepted.
+Version 0.1.3 corrects a scale-dependent error in M1 and M3. In earlier versions, a small non-zero covariance matrix could produce deterministic predictions. Recheck analyses that used very small covariance entries. See NEWS for changes to input checks and variance ratios.
 
 ## Included simulated maize example
 
-The original compact maize example remains available and the statistical core is unchanged:
+Run the included simulated maize example with the candidate package.
 
 ```r
 library(BreedReliabR)
@@ -201,7 +202,7 @@ These findings are an important claim boundary: correct uncertainty propagation 
 
 ## Reproducibility and citation
 
-The 0.1.2 release was validated with the complete package test suite, all five vignettes, and `R CMD check --as-cran` on Windows, macOS, and Ubuntu with `Status: OK`. The compact simulated data and tests are offline. External G2F raw data are not bundled.
+The test suite includes regression checks for changes in measurement units, singular covariance matrices and deterministic limits. The simulated examples and tests run offline. Obtain the original G2F data separately.
 
 To cite the software, use:
 

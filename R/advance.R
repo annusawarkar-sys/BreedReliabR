@@ -7,7 +7,7 @@
 #' @param nsim Number of Monte Carlo draws for M1-M3.
 #' @param method One of M0, M1, M2, M3.
 #' @param seed Optional random seed.
-#' @param tol Numerical tolerance.
+#' @param tol Relative tolerance for negative eigenvalues. The zero-covariance shortcut requires exactly zero entries.
 #' @return An object of class `br_advancement`.
 #' @export
 br_advance <- function(prediction, tpe, H = 5L, k, nsim = 5000L,
@@ -38,13 +38,8 @@ br_advance <- function(prediction, tpe, H = 5L, k, nsim = 5000L,
     sims_used <- 1L
   } else {
     mean_vec <- .br_vec_candidate_major(prediction$coef_mean)
-    zero_pred <- max(abs(prediction$coef_vcov)) <= tol
     if (method %in% c("M1", "M3")) {
-      if (zero_pred) {
-        coef_draws <- matrix(rep(mean_vec, each = nsim), nrow = nsim)
-      } else {
-        coef_draws <- .br_rmvnorm(nsim, mean_vec, prediction$coef_vcov, tol = tol)
-      }
+      coef_draws <- .br_rmvnorm(nsim, mean_vec, prediction$coef_vcov, tol = tol)
     }
 
     if (method %in% c("M2", "M3")) {

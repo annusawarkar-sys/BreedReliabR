@@ -1,2 +1,4 @@
 ^\.h2$
 ^\.github$
+^tools$
+^inst/extdata/templates/candidate_joint_PEV\.rds$

@@ -8,7 +8,7 @@
 #' @param basis_names Optional basis names. Defaults to colnames(coef_mean).
 #' @param source Optional model source label.
 #' @param metadata Optional named list.
-#' @param tol Numerical tolerance for symmetry/PSD checks.
+#' @param tol Relative tolerance for asymmetry (largest absolute entry) and negative eigenvalues (spectral radius).
 #' @return An object of class `br_prediction`.
 #' @export
 br_prediction <- function(candidates, coef_mean, coef_vcov,
@@ -33,13 +33,12 @@ br_prediction <- function(candidates, coef_mean, coef_vcov,
     .br_stop("`coef_vcov` must have dimension (n_candidates * n_terms)^2.")
   }
   if (any(!is.finite(coef_vcov))) .br_stop("`coef_vcov` must contain only finite values.")
-  scale <- max(1, max(abs(coef_vcov)))
-  if (max(abs(coef_vcov - t(coef_vcov))) > tol * scale) {
+  if (.br_asymmetry(coef_vcov) > tol) {
     .br_stop("`coef_vcov` must be symmetric within tolerance.")
   }
-  coef_vcov <- (coef_vcov + t(coef_vcov)) / 2
-  eig <- eigen(coef_vcov, symmetric = TRUE, only.values = TRUE)$values
-  if (min(eig) < -tol * max(1, max(abs(eig)))) {
+  coef_vcov <- .br_symmetric(coef_vcov)
+  eig <- .br_spectrum(coef_vcov)$values
+  if (.br_negative_fraction(eig) > tol) {
     .br_stop("`coef_vcov` must be positive semidefinite within tolerance.")
   }
 

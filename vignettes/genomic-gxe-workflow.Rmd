@@ -246,12 +246,12 @@ colnames(coef_vcov) <- target_names
 
 stopifnot(all(dim(coef_vcov) == c(n_targets, n_targets)))
 
-pev_scale <- max(1, max(abs(coef_vcov)))
+pev_scale <- max(abs(coef_vcov))
 pev_asymmetry <- max(abs(coef_vcov - t(coef_vcov)))
 stopifnot(pev_asymmetry <= 1e-8 * pev_scale)
 
 pev_eigen <- eigen(coef_vcov, symmetric = TRUE, only.values = TRUE)$values
-eigen_scale <- max(1, max(abs(pev_eigen)))
+eigen_scale <- max(abs(pev_eigen))
 stopifnot(min(pev_eigen) >= -1e-8 * eigen_scale)
 
 expected_order <- unlist(

@@ -1,4 +1,4 @@
-# BreedReliabR 0.1.2 native release gate.
+# BreedReliabR 0.1.3 native release gate.
 # Run from the package root with a native R installation after suggested
 # dependencies (testthat, knitr, rmarkdown) are available.
 #
@@ -25,8 +25,8 @@ if (length(missing)) {
 
 version <- as.character(read.dcf(file.path(package_root, "DESCRIPTION"),
                                  fields = "Version")[1L, 1L])
-if (!identical(version, "0.1.2")) {
-  stop("Expected DESCRIPTION Version 0.1.2, found ", version, ".", call. = FALSE)
+if (!identical(version, "0.1.3")) {
+  stop("Expected DESCRIPTION Version 0.1.3, found ", version, ".", call. = FALSE)
 }
 
 artifact_root <- file.path(tempdir(), paste0("BreedReliabR-u11-", version))

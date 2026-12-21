@@ -1,4 +1,4 @@
-# BreedReliabR 0.1.2 persistent native release gate.
+# BreedReliabR 0.1.3 persistent native release gate.
 #
 # Run from the package root with a native R installation after the suggested
 # dependencies (testthat, knitr, rmarkdown) and a working LaTeX/Pandoc setup
@@ -39,8 +39,8 @@ if (!nzchar(Sys.which("pdflatex"))) {
 version <- as.character(
   read.dcf(file.path(package_root, "DESCRIPTION"), fields = "Version")[1L, 1L]
 )
-if (!identical(version, "0.1.2")) {
-  stop("Expected DESCRIPTION Version 0.1.2, found ", version, ".", call. = FALSE)
+if (!identical(version, "0.1.3")) {
+  stop("Expected DESCRIPTION Version 0.1.3, found ", version, ".", call. = FALSE)
 }
 
 platform_tag <- gsub(
@@ -233,7 +233,7 @@ message("[8/8] Write persistent PASS marker")
 pass_file <- file.path(artifact_root, "U12_NATIVE_PASS.txt")
 writeLines(
   c(
-    "BreedReliabR 0.1.2 U12 native release gate: PASS",
+    "BreedReliabR 0.1.3 U12 native release gate: PASS",
     paste0("R: ", R.version.string),
     paste0("Platform: ", R.version$platform),
     "R CMD check --as-cran: Status: OK",

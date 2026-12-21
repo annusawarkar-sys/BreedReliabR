@@ -72,7 +72,7 @@ if ($statusLines[0].Trim() -ne 'Status: OK') {
 }
 Copy-Item -LiteralPath $checkLogs[0].FullName -Destination (Join-Path $ArtifactDir "00check.log") -Force
 Set-Content -LiteralPath (Join-Path $ArtifactDir "U12_NATIVE_PASS.txt") -Value @(
-  'BreedReliabR 0.1.2 U12 native Windows release gate: PASS',
+  'BreedReliabR 0.1.3 U12 native Windows release gate: PASS',
   'R CMD check --as-cran: Status: OK',
   "Source tarball: $expectedTarball"
 )

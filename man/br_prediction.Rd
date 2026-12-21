@@ -13,7 +13,7 @@ br_prediction(candidates, coef_mean, coef_vcov,
   \item{basis_names}{Optional names for the environmental basis coefficients.}
   \item{source}{Optional label identifying the source prediction model.}
   \item{metadata}{Optional named list of metadata.}
-  \item{tol}{Numerical tolerance used for symmetry and positive-semidefinite checks.}
+  \item{tol}{Relative tolerance for asymmetry (largest absolute entry) and negative eigenvalues (spectral radius).}
 }
 \value{An object of class \code{br_prediction}.}
 \description{Creates and validates the model-agnostic prediction object used by BreedReliabR. The full joint prediction covariance is retained because advancement probabilities depend on covariance among candidate coefficients and candidates.}

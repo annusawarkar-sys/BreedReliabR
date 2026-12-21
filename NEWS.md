@@ -1,3 +1,14 @@
+# BreedReliabR 0.1.3
+
+* M1 and M3 repeat means only for a genuinely zero joint covariance.
+  Retain all positive eigenvalues and compare negative ones to the
+  spectral radius. Symmetry checks are relative to the largest entry.
+* Use the same relative checks in the constructor and input diagnostic.
+  Constructor and sampling defaults remain 1e-8 and 1e-10, respectively.
+* Use positive variances in Omega even below machine epsilon. Inspect
+  variance components when the ratio is sensitive to near-zero values.
+* Add tests of unit changes, tiny invalid matrices and singular limits.
+
 # BreedReliabR 0.1.2 (2026-10-31)
 
 ## Operational-usability release

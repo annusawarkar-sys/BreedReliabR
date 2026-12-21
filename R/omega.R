@@ -24,15 +24,16 @@ br_omega <- function(prediction, tpe, H = c(1L, 3L, 5L, 10L, 20L)) {
     idx <- .br_candidate_block(i, p)
     Pi <- prediction$coef_vcov[idx, idx, drop = FALSE]
     mui <- as.numeric(prediction$coef_mean[i, ])
-    pred_var <- as.numeric(t(mu_x) %*% Pi %*% mu_x)
+    # Bound negative roundoff, retaining all positive variances.
+    pred_var <- max(0, as.numeric(t(mu_x) %*% Pi %*% mu_x))
     second_moment <- Pi + tcrossprod(mui)
     env_one <- sum(Sigma_x * t(second_moment))
     env_one <- max(env_one, 0)
 
     for (h in H) {
       env_var <- env_one / h
-      omega <- if (pred_var <= .Machine$double.eps) {
-        if (env_var <= .Machine$double.eps) 0 else Inf
+      omega <- if (pred_var == 0) {
+        if (env_var == 0) 0 else Inf
       } else {
         env_var / pred_var
       }

@@ -56,19 +56,57 @@
   order(-x, ids)[seq_len(k)]
 }
 
+# Compare dimensionless discrepancies, including for covariance below one.
+.br_asymmetry <- function(P) {
+  size <- max(abs(P))
+  if (size == 0) return(0)
+  if (size > .Machine$double.xmax / 2) {
+    X <- P / size
+    return(max(abs(X - t(X))))
+  }
+  max(abs(P - t(P))) / size
+}
+
+.br_symmetric <- function(P) {
+  if (max(abs(P)) > .Machine$double.xmax / 2) {
+    return(P / 2 + t(P) / 2)
+  }
+  (P + t(P)) / 2
+}
+
+.br_spectrum <- function(P, vectors = FALSE) {
+  # Keep the usual LAPACK path and seeded draws at ordinary scales.
+  # At extreme scales factor a rescaled matrix and restore units on roots.
+  size <- max(abs(P))
+  unit <- if (size > 0 && (size < 1e-100 || size > 1e100)) size else 1
+  x <- if (unit == 1) P else P / unit
+  ee <- eigen(x, symmetric = TRUE, only.values = !vectors)
+  ee$unit <- unit
+  ee
+}
+
+.br_negative_fraction <- function(values) {
+  radius <- max(abs(values))
+  if (radius == 0) return(0)
+  max(0, -min(values)) / radius
+}
+
 .br_rmvnorm <- function(n, mean, sigma, tol = 1e-10) {
   d <- length(mean)
   if (!all(dim(sigma) == c(d, d))) .br_stop("Internal covariance dimension mismatch.")
-  if (max(abs(sigma)) <= tol) {
+  # Zero is a structural case. Changing units must not turn off sampling.
+  if (!any(sigma != 0)) {
     return(matrix(rep(mean, each = n), nrow = n, byrow = FALSE))
   }
-  ee <- eigen((sigma + t(sigma)) / 2, symmetric = TRUE)
-  scale <- max(1, max(abs(ee$values)))
-  if (min(ee$values) < -tol * scale) {
+  if (.br_asymmetry(sigma) > tol) {
+    .br_stop("Prediction covariance must be symmetric within tolerance.")
+  }
+  ee <- .br_spectrum(.br_symmetric(sigma), vectors = TRUE)
+  if (.br_negative_fraction(ee$values) > tol) {
     .br_stop("Prediction covariance is not positive semidefinite within tolerance.")
   }
-  vals <- pmax(ee$values, 0)
-  A <- ee$vectors %*% diag(sqrt(vals), nrow = d)
+  roots <- sqrt(pmax(ee$values, 0)) * sqrt(ee$unit)
+  A <- ee$vectors %*% diag(roots, nrow = d)
   Z <- matrix(stats::rnorm(n * d), nrow = n, ncol = d)
   sweep(Z %*% t(A), 2L, mean, `+`)
 }
