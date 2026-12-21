@@ -1,0 +1,53 @@
+name: Publish BreedReliabR 0.1.3
+on:
+  push:
+    branches: ['release/0.1.3']
+
+permissions: {}
+jobs:
+  publish:
+    if: github.repository == 'annusawarkar-sys/BreedReliabR' && github.ref == 'refs/heads/release/0.1.3'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Verify the tested commit and publish only version 0.1.3
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          target=a685fca2ae9edd7ee924549beece746118d7d428
+          archive=BreedReliabR_0.1.3.tar.gz
+          sumfile=BreedReliabR_0.1.3_SHA256.txt
+          test "$(gh api "repos/$repo/commits/main" --jq .sha)" = "$target"
+          gh api "repos/$repo/actions/runs/50751528137/jobs" |
+            jq -e --arg sha "$target" '(.jobs | length == 3) and all(.jobs[]; .head_sha == $sha and .conclusion == "success")'
+          gh api "repos/$repo/git/matching-refs/tags/v0.1.3" |
+            jq -e 'all(.[]; .ref != "refs/tags/v0.1.3")'
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$repo/git/blobs/3684bc6fb32bb82fbf8438d36ebe4154a26160be" > "$archive"
+          echo "fd9ccf84785bb3a276c10d22cae1a8f9f341efaefe94a5b8c4b0ad80e53d9e6b  $archive" > "$sumfile"
+          sha256sum -c "$sumfile"
+          cat > release.md <<'END_NOTES'
+          ## What changed
+
+          BreedReliabR 0.1.3 corrects a scale-dependent error in M1 and M3. Earlier versions could treat a small non-zero covariance matrix as zero and return deterministic rankings. If you used very small covariance entries, rerun those analyses with 0.1.3.
+
+          - Sampling now retains positive eigenvalues and uses a deterministic coefficient vector only when the joint covariance is exactly zero.
+          - The input checks assess symmetry and negative eigenvalues relative to matrix scale. The variance ratio uses every positive computed prediction variance.
+          - Regression tests cover changes of units, singular matrices and invalid inputs. The public R function signatures are unchanged.
+
+          ## Installation and verification
+
+          Install from [CRAN](https://cran.r-project.org/package=BreedReliabR) with `install.packages("BreedReliabR")`. Check the installed version with `packageVersion("BreedReliabR")`.
+
+          The attached `BreedReliabR_0.1.3.tar.gz` is the source package submitted to CRAN. Use the accompanying SHA-256 file to verify this asset. GitHub's automatically generated source archives contain the repository tree.
+
+          The GitHub tree includes the example covariance file `candidate_joint_PEV.rds`. To regenerate it from a CRAN installation, copy `candidate_joint_PEV.csv` and `generate_candidate_joint_PEV.R` from `system.file("extdata", "templates", package = "BreedReliabR")` into a writable directory and run the script from that directory.
+
+          [Cross-platform checks](https://github.com/annusawarkar-sys/BreedReliabR/actions/runs/50751528137) · [Changes since v0.1.2](https://github.com/annusawarkar-sys/BreedReliabR/compare/v0.1.2...v0.1.3)
+          END_NOTES
+          gh release create v0.1.3 "$archive" "$sumfile" --repo "$repo" --target "$target" --title "BreedReliabR 0.1.3" --notes-file release.md --latest
